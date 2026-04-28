@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ department.name }} | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .page-title {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 2rem;
+        margin: 0 0 18px 0;
+    }
+    .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        line-height: 1.7;
+        font-size: 1rem;
+    }
+    .nav {
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 22px;
+    }
+    .nav-title {
+        color: var(--accent-color);
+        font-weight: 600;
+        margin: 0 0 10px 0;
+    }
+    .nav a {
+        color: var(--accent-color);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .nav a:hover {
+        text-decoration: underline;
+    }
+    .nav ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+    .section {
+        background-color: #fff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        margin-bottom: 18px;
+        scroll-margin-top: 140px;
+    }
+    .section:target {
+        border-color: rgba(96, 72, 48, 0.45);
+        background-color: rgba(236, 236, 223, 0.6);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.10);
+    }
+    .section h2 {
+        margin: 0 0 10px 0;
+        color: var(--accent-color);
+        font-size: 1.4rem;
+    }
+    .meta {
+        background-color: var(--header-color);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 10px 0 0 0;
+    }
+    .meta p {
+        margin: 0 0 8px 0;
+    }
+    .meta strong {
+        color: var(--accent-color);
+    }
+</style>
+
+<h1 class="page-title">{{ department.name }}</h1>
+
+<div class="wrap">
+    {% if directions %}
+    <div class="nav">
+        <div class="nav-title">Направления</div>
+        <ul>
+            {% for direction in directions %}
+            <li><a href="#{{ direction.slug }}">{{ direction.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% for direction in directions %}
+    <section class="section" id="{{ direction.slug }}">
+        <h2>{{ direction.name }}</h2>
+        <div>
+            {% if direction.description %}
+                {{ direction.description|linebreaks }}
+            {% else %}
+                Описание будет добавлено в админ-панели.
+            {% endif %}
+        </div>
+        <div class="meta">
+            <p><strong>Срок обучения:</strong> {{ direction.duration|default:"Будет добавлено в админ-панели." }}</p>
+            <p><strong>Что входит в обучение (учебный план):</strong></p>
+            <div>
+                {% if direction.curriculum %}
+                    {{ direction.curriculum|linebreaks }}
+                {% else %}
+                    Будет добавлено в админ-панели.
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endfor %}
+    {% else %}
+    <div class="nav">Направления пока не добавлены. Добавьте их в админ-панели.</div>
+    {% endif %}
+</div>
+{% endblock %}

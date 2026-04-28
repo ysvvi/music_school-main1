@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .wrap {
+        max-width: 620px;
+        margin: 0 auto;
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .title {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 2rem;
+        margin: 0 0 18px 0;
+    }
+    .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+    .label {
+        color: var(--accent-color);
+        font-weight: 600;
+    }
+    input, select {
+        padding: 12px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(0,0,0,0.12);
+        font-family: inherit;
+        font-size: 1rem;
+        background-color: #fff;
+    }
+    .pass-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .pass-row input {
+        flex: 1;
+    }
+    .toggle {
+        border: none;
+        border-radius: 10px;
+        padding: 12px 14px;
+        background-color: var(--accent-color);
+        color: #fff;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .btn {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        background-color: var(--accent-color);
+        color: #fff;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-top: 6px;
+    }
+    .link {
+        text-align: center;
+        margin-top: 14px;
+    }
+    .link a {
+        color: var(--accent-color);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .link a:hover {
+        text-decoration: underline;
+    }
+    .error-modal {
+        display: {% if error %}block{% else %}none{% endif %};
+    }
+    @media (max-width: 640px) {
+        .row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="wrap">
+    <h1 class="title">Регистрация</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+            <div class="label">Тип пользователя</div>
+            <select id="role" name="role" onchange="syncRole()" required>
+                <option value="student">Ученик/Родитель</option>
+                <option value="teacher">Преподаватель</option>
+            </select>
+        </div>
+
+        <div id="studentFields">
+            <div class="field">
+                <div class="label">Имя Фамилия ученика</div>
+                <input id="student_full_name" name="student_full_name" type="text" list="studentList">
+                <datalist id="studentList">
+                    {% for s in allowed_students %}
+                        <option value="{{ s.full_name }}"></option>
+                    {% endfor %}
+                </datalist>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <div class="label">Специальность</div>
+                    <select id="student_specialty" name="student_specialty">
+                        <option value="">Выберите специальность</option>
+                        {% for sp in student_specialties %}
+                            <option value="{{ sp }}">{{ sp }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="label">Класс</div>
+                    <select id="student_class" name="student_class">
+                        <option value="">Выберите класс</option>
+                        {% for c in student_classes %}
+                            <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <div class="label">Номер телефона</div>
+                <input id="parent_phone" name="parent_phone" type="text">
+            </div>
+        </div>
+
+        <div id="teacherFields" style="display:none;">
+            <div class="field">
+                <div class="label">Имя Фамилия преподавателя</div>
+                <input id="teacher_full_name" name="teacher_full_name" type="text" list="teacherList">
+                <datalist id="teacherList">
+                    {% for t in allowed_teachers %}
+                        <option value="{{ t.full_name }}"></option>
+                    {% endfor %}
+                </datalist>
+            </div>
+            <div class="field">
+                <div class="label">Специальность</div>
+                <select id="teacher_specialty" name="teacher_specialty">
+                    <option value="">Выберите специальность</option>
+                    {% for sp in teacher_specialties %}
+                        <option value="{{ sp }}">{{ sp }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <div class="label">Номер телефона</div>
+                <input id="teacher_phone" name="teacher_phone" type="text">
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="label">Пароль</div>
+            <div class="pass-row">
+                <input id="password" name="password" type="password" required>
+                <button class="toggle" type="button" onclick="togglePassword()">Показать</button>
+            </div>
+        </div>
+
+        <button class="btn" type="submit">Зарегистрироваться</button>
+    </form>
+
+    <div class="link">
+        Уже есть аккаунт? <a href="{% url 'login' %}">авторизоваться</a>
+    </div>
+</div>
+
+<div id="regErrorModal" class="modal error-modal" onclick="closeErrorByBackdrop(event)">
+    <div class="modal-content">
+        <span class="close" onclick="closeErrorModal()">&times;</span>
+        <h2>Ошибка регистрации</h2>
+        <div style="margin-top: 10px; line-height: 1.6;">
+            {% if error %}{{ error }}{% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        var input = document.getElementById('password');
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function syncRole() {
+        var role = document.getElementById('role').value;
+        var student = document.getElementById('studentFields');
+        var teacher = document.getElementById('teacherFields');
+
+        if (role === 'teacher') {
+            student.style.display = 'none';
+            teacher.style.display = 'block';
+            document.getElementById('student_full_name').required = false;
+            document.getElementById('teacher_full_name').required = true;
+            document.getElementById('student_specialty').required = false;
+            document.getElementById('student_class').required = false;
+            document.getElementById('teacher_specialty').required = true;
+            document.getElementById('parent_phone').required = false;
+            document.getElementById('teacher_phone').required = true;
+        } else {
+            student.style.display = 'block';
+            teacher.style.display = 'none';
+            document.getElementById('student_full_name').required = true;
+            document.getElementById('teacher_full_name').required = false;
+            document.getElementById('student_specialty').required = true;
+            document.getElementById('student_class').required = true;
+            document.getElementById('teacher_specialty').required = false;
+            document.getElementById('parent_phone').required = true;
+            document.getElementById('teacher_phone').required = false;
+        }
+    }
+
+    function closeErrorModal() {
+        var modal = document.getElementById('regErrorModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function closeErrorByBackdrop(evt) {
+        if (evt.target && evt.target.id === 'regErrorModal') {
+            closeErrorModal();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        syncRole();
+    });
+</script>
+{% endblock %}

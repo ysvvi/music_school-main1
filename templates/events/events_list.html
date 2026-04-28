@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}События | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .page-wrap {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+    .page-title {
+        font-size: 2rem;
+        color: var(--accent-color);
+        margin: 0 0 20px 0;
+    }
+    .section {
+        margin-top: 24px;
+    }
+    .section h2 {
+        margin: 0 0 12px 0;
+        font-size: 1.4rem;
+        color: #333;
+    }
+    .events-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .event-img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 10px;
+        background: #eee;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+    .event-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .event-card {
+        background: white;
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .event-title {
+        margin: 0 0 8px 0;
+        color: var(--accent-color);
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+    .event-meta {
+        margin: 0 0 10px 0;
+        color: #555;
+        font-size: 0.95rem;
+    }
+    .event-desc {
+        margin: 0;
+        color: #333;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        white-space: pre-line;
+    }
+    @media (max-width: 700px) {
+        .events-list { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="page-wrap">
+    <h1 class="page-title">События</h1>
+
+    <div class="section">
+        <h2>Ближайшие</h2>
+        {% if events %}
+            <div class="events-list">
+                {% for event in events %}
+                    <div class="event-card">
+                        {% if event.image %}
+                            <div class="event-img">
+                                <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                            </div>
+                        {% endif %}
+                        <div class="event-title">{{ event.title }}</div>
+                        <div class="event-meta">
+                            {{ event.starts_at|date:"d.m.Y H:i" }}
+                            {% if event.location %} · {{ event.location }}{% endif %}
+                        </div>
+                        {% if event.description %}
+                            <p class="event-desc">{{ event.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Ближайших событий пока нет.</p>
+        {% endif %}
+    </div>
+
+    {% if past_events %}
+        <div class="section">
+            <h2>Прошедшие</h2>
+            <div class="events-list">
+                {% for event in past_events %}
+                    <div class="event-card">
+                        {% if event.image %}
+                            <div class="event-img">
+                                <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                            </div>
+                        {% endif %}
+                        <div class="event-title">{{ event.title }}</div>
+                        <div class="event-meta">
+                            {{ event.starts_at|date:"d.m.Y H:i" }}
+                            {% if event.location %} · {{ event.location }}{% endif %}
+                        </div>
+                        {% if event.description %}
+                            <p class="event-desc">{{ event.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Преподавательский состав | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .page-title {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 2rem;
+        margin: 0 0 30px 0;
+    }
+    .teachers-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+    .teacher-card {
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .teacher-photo {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 12px;
+        background-color: #eee;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+    }
+    .teacher-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .teacher-name {
+        text-align: center;
+        color: var(--accent-color);
+        font-weight: 600;
+        margin: 0 0 10px 0;
+    }
+    .teacher-meta {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: #fff;
+    }
+    .teacher-meta strong {
+        color: var(--accent-color);
+    }
+    .empty {
+        max-width: 700px;
+        margin: 0 auto;
+        text-align: center;
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 22px;
+        color: #fff;
+    }
+    @media (max-width: 1024px) {
+        .teachers-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 640px) {
+        .teachers-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h1 class="page-title">Преподавательский состав</h1>
+
+{% if teachers %}
+<div class="teachers-grid">
+    {% for teacher in teachers %}
+    <div class="teacher-card">
+        <div class="teacher-photo">
+            {% if teacher.photo %}
+                <img src="{{ teacher.photo.url }}" alt="{{ teacher.full_name }}">
+            {% endif %}
+        </div>
+        <h3 class="teacher-name">{{ teacher.full_name }}</h3>
+        <p class="teacher-meta">
+            <strong>Предмет:</strong>
+            {% if teacher.subjects.count %}
+                {% for subject in teacher.subjects.all %}
+                    {{ subject.name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            {% else %}
+                —
+            {% endif %}
+            <br>
+            <strong>Стаж:</strong> {{ teacher.work_experience_years }} лет
+        </p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    Сейчас список преподавателей пуст. Добавьте преподавателей в админ-панели.
+</div>
+{% endif %}
+{% endblock %}

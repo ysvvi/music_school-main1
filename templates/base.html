@@ -1,0 +1,457 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мелодия сердца{% endblock %}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+        
+        :root {
+            --bg-color: #f4effa;
+            --header-color: #9d84b7;
+            --menu-color: #4ecdc4;
+            --accent-color: #ff9f43;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .header-top {
+            background-color: var(--header-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            color: #ffffff;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            margin-right: 20px;
+            overflow: hidden;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .school-title {
+            display: flex;
+            flex-direction: column;
+        }
+        .school-title .top {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .school-title .bottom {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .contact-section {
+            text-align: right;
+        }
+        .contact-phone {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .contact-hours {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .auth-buttons a {
+            text-decoration: none;
+            color: white;
+            background-color: var(--accent-color);
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+
+        .menu-block {
+            background-color: var(--menu-color);
+            padding: 15px 50px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .menu-block a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--header-color);
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 10;
+            top: calc(100% + 8px);
+            border-radius: 10px;
+            border: 1px solid rgba(0,0,0,0.08);
+            padding: 6px;
+        }
+        
+        .dropdown-content a {
+            color: var(--accent-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            background-color: transparent;
+        }
+
+        .dropdown-content a:hover {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .dropdown.open .dropdown-content {
+            display: block;
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 40px 50px;
+        }
+
+        footer {
+            background-color: var(--menu-color);
+            color: white;
+            padding: 40px 50px 10px;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .footer-col h3 {
+            margin-top: 0;
+            color: var(--accent-color);
+        }
+        .footer-col a {
+            color: white;
+            text-decoration: none;
+        }
+        .footer-bottom {
+            text-align: center;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 10px;
+        }
+        .btn-trial {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .call-request input {
+            padding: 10px;
+            width: 200px;
+            border-radius: 5px;
+            border: none;
+        }
+        .call-request button {
+            padding: 10px 15px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            width: 400px;
+            border-radius: 10px;
+            position: relative;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal h2 {
+            text-align: center;
+            color: var(--accent-color);
+        }
+        .modal form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .modal form input, .modal form select, .modal form textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .modal form button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .notification {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--accent-color);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            z-index: 200;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-top">
+        <a class="logo-section" href="{% url 'index' %}" style="text-decoration:none; color: inherit;">
+            <div class="logo-img">
+                <img src="{% static 'images/logo-no-bg-preview.png' %}" alt="Логотип школы">
+            </div>
+            <div class="school-title">
+                <span class="top">Центральная детская музыкальная школа</span>
+                <span class="bottom">"Мелодия сердца"</span>
+            </div>
+        </a>
+        <div class="contact-section">
+            <div class="contact-phone">8 (845) 227-24-62</div>
+            <div class="contact-hours">Звоните пн.-сб. с 8:00 до 21:00</div>
+            <div class="auth-buttons">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}">Личный кабинет</a>
+                    <a href="{% url 'logout' %}">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'register' %}">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <nav class="menu-block">
+        <a href="{% url 'about_school' %}">О школе</a>
+        <a href="{% url 'admissions_home' %}">Поступающим</a>
+        <div class="dropdown" id="studentsParentsDropdown">
+            <button class="dropdown-toggle" type="button" onclick="toggleHeaderDropdown('studentsParentsDropdown', event)">
+                Ученикам и родителям
+            </button>
+            <div class="dropdown-content">
+                {% if user.is_authenticated and user.role != 'teacher' %}
+                <a href="{% url 'student_schedule' %}">Расписание</a>
+                {% endif %}
+                <a href="{% url 'internal_rules' %}">Правила внутреннего распорядка</a>
+                <a href="{% url 'teacher_list' %}">Преподавательский состав</a>
+            </div>
+        </div>
+        <div class="dropdown" id="teachersDropdown">
+            <button class="dropdown-toggle" type="button" onclick="toggleHeaderDropdown('teachersDropdown', event)">
+                Учителям
+            </button>
+            <div class="dropdown-content">
+                {% if user.is_authenticated and user.role == 'teacher' %}
+                <a href="{% url 'teacher_schedule' %}">Расписание</a>
+                <a href="{% url 'attestation' %}">Аттестация</a>
+                {% endif %}
+                <a href="{% url 'contacts' %}">Контакты</a>
+            </div>
+        </div>
+        <a href="{% url 'contacts' %}">Контакты</a>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h3>Контакты</h3>
+                <span>8 (845) 227-24-62</span>
+                <span>г.Саратов, ул. им. Т.Г. Шевченко, д.26</span>
+                <span>melodyheart@mail.ru</span>
+                <span>пн.-сб. с 8:00 до 21:00</span>
+                <div style="margin-top: 10px;">
+                    <a href="#">Telegram</a> | <a href="#">ВКонтакте</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h3>Разделы</h3>
+                <a href="{% url 'about_school' %}">О школе</a>
+                <a href="{% url 'admissions_home' %}">Поступающим</a>
+                <a href="{% url 'internal_rules' %}">Правила внутреннего порядка</a>
+            </div>
+            <div class="footer-col" style="align-items: flex-end;">
+                <button class="btn-trial" onclick="document.getElementById('trialModal').style.display='block'">Запись на пробное занятие</button>
+                <div class="call-request">
+                    <p style="margin: 0 0 10px 0;">Остались вопросы? Оставьте заявку на звонок.</p>
+                    <form method="post" action="{% url 'call_request' %}" style="display:flex; gap:5px;">
+                        {% csrf_token %}
+                        <input type="text" name="phone" placeholder="Ваш номер телефона" required>
+                        <button type="submit">Отправить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 МБУДО "Центральная детская музыкальная школа", г. Саратов
+        </div>
+    </footer>
+
+    <!-- Trial Modal -->
+    <div id="trialModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="document.getElementById('trialModal').style.display='none'">&times;</span>
+            <h2>Запись на пробное занятие</h2>
+            <form method="post" action="{% url 'trial_request' %}">
+                {% csrf_token %}
+                <input type="text" name="parent_name" placeholder="Имя родителя" required>
+                <input type="text" name="phone" placeholder="Контактный телефон" required>
+                <select name="child_age" required>
+                    <option value="">Возраст ребенка</option>
+                    <option value="under7">до 7 лет</option>
+                    <option value="7-10">7-10 лет</option>
+                    <option value="11-14">11-14 лет</option>
+                    <option value="over14">старше 14 лет</option>
+                </select>
+                <textarea name="extra_info" placeholder="Дополнительная информация (необязательно)" rows="3"></textarea>
+                <button type="submit">Отправить заявку</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div
+        id="notification"
+        class="notification"
+        data-show="{% if messages %}1{% else %}0{% endif %}"
+    >{% if messages %}{% for message in messages %}{{ message }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}Ваша заявка отправлена. Мы свяжемся с вами в ближайшее время!{% endif %}</div>
+
+    <script>
+        function showNotification() {
+            var notif = document.getElementById("notification");
+            notif.style.display = "block";
+            setTimeout(function(){ notif.style.display = "none"; }, 3000);
+        }
+
+        (function () {
+            var notif = document.getElementById("notification");
+            if (notif && notif.dataset && notif.dataset.show === "1") {
+                showNotification();
+            }
+        })();
+
+        function toggleHeaderDropdown(id, evt) {
+            evt.stopPropagation();
+
+            var target = document.getElementById(id);
+            var all = document.querySelectorAll('.menu-block .dropdown');
+
+            for (var i = 0; i < all.length; i++) {
+                if (all[i] !== target) {
+                    all[i].classList.remove('open');
+                }
+            }
+
+            if (target) {
+                target.classList.toggle('open');
+            }
+        }
+
+        document.addEventListener('click', function () {
+            var all = document.querySelectorAll('.menu-block .dropdown');
+            for (var i = 0; i < all.length; i++) {
+                all[i].classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

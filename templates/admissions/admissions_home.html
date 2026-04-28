@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block title %}Поступающим | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .page-title {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 2rem;
+        margin: 0 0 30px 0;
+    }
+    .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        line-height: 1.7;
+        font-size: 1rem;
+    }
+    .section-title {
+        color: var(--accent-color);
+        font-weight: 600;
+        font-size: 1.3rem;
+        margin: 22px 0 10px 0;
+    }
+    .departments {
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .departments ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+    .dept-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .dept-btn {
+        width: 100%;
+        text-align: left;
+        background-color: #fff;
+        border: 1px solid rgba(0,0,0,0.10);
+        border-radius: 10px;
+        padding: 14px 14px;
+        font-weight: 600;
+        color: var(--accent-color);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .dept-btn:hover {
+        border-color: rgba(96, 72, 48, 0.55);
+    }
+    .dept-modal-content h2 {
+        margin: 0 0 10px 0;
+        color: var(--accent-color);
+        font-size: 1.4rem;
+    }
+    .dept-modal-content hr {
+        border: none;
+        border-top: 2px solid var(--menu-color);
+        margin: 10px 0 14px;
+    }
+    .dir-links {
+        margin: 0;
+        padding-left: 18px;
+    }
+    .dir-links a {
+        color: var(--accent-color);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .dir-links a:hover {
+        text-decoration: underline;
+    }
+    .dir-links li {
+        margin-bottom: 6px;
+    }
+
+    .hint {
+        margin: 10px 0 0 0;
+        color: rgba(0,0,0,0.65);
+        font-size: 0.92rem;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    th, td {
+        border: 1px solid rgba(0,0,0,0.08);
+        padding: 10px 12px;
+        vertical-align: top;
+    }
+    th {
+        background-color: var(--header-color);
+        color: var(--accent-color);
+        text-align: left;
+        font-weight: 600;
+    }
+    .note {
+        margin: 12px 0 0 0;
+    }
+    @media (max-width: 760px) {
+        th, td {
+            font-size: 0.92rem;
+        }
+        .dept-list {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h1 class="page-title">Образовательные программы</h1>
+
+<div class="wrap">
+    <div class="section-title">Для управления образовательным процессом созданы следующие отделения:</div>
+    <div class="departments">
+        {% if departments %}
+        <ul class="dept-list">
+            {% for department in departments %}
+            <li>
+                <button class="dept-btn" type="button" onclick="openDeptModal('deptModal-{{ department.id }}')">
+                    {{ department.name }}
+                    <span aria-hidden="true">›</span>
+                </button>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% for department in departments %}
+        <div id="deptModal-{{ department.id }}" class="modal" onclick="backdropClose(event, 'deptModal-{{ department.id }}')">
+            <div class="modal-content dept-modal-content">
+                <span class="close" onclick="closeDeptModal('deptModal-{{ department.id }}')">&times;</span>
+                <h2>Инструменты и дисциплины</h2>
+                <hr>
+                {% if department.directions.all %}
+                <ul class="dir-links">
+                    {% for direction in department.directions.all %}
+                    <li>
+                        <a href="{% url 'department_detail' department.slug %}#{{ direction.slug }}" onclick="closeDeptModal('deptModal-{{ department.id }}')">
+                            {{ direction.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="hint">Нажмите на направление — откроется страница отделения и автоматически прокрутится к выбранному разделу.</div>
+                {% else %}
+                <div>Направления пока не добавлены. Добавьте их в админ-панели.</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div>Отделения пока не добавлены. Добавьте их в админ-панели.</div>
+        {% endif %}
+    </div>
+
+    <p class="note">В школе занимаются 670 человек. Обучение ведется на русском языке. Уровень образования – дополнительное образование. Форма обучения – очная. Нормативные сроки обучения: от 2-х лет до 8 лет.</p>
+
+    <div class="section-title">Информация по дополнительным общеразвивающим и предпрофессиональным программам обучения:</div>
+    <p class="note">Обучение ведётся по новым образовательным программам («Закон об образовании в РФ № 273-ФЗ от 29 декабря 2012 г.»).</p>
+
+    <div class="section-title">Дополнительные общеразвивающие программы:</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Наименование программы</th>
+                <th>Возраст поступающих</th>
+                <th>Срок обучения</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Подготовка детей к обучению в детской школе искусств (Раннее развитие)</td><td>3–5 лет</td><td>2 года</td></tr>
+            <tr><td>Подготовка к школе</td><td>5–6 лет</td><td>1 год</td></tr>
+            <tr><td>Фортепиано (для любителей)</td><td>от 9 лет и взрослые</td><td>3(4) года</td></tr>
+            <tr><td>Орган / Клавесин (ознакомительный курс)</td><td>от 10 лет</td><td>2 года</td></tr>
+            <tr><td>Скрипка / Альт</td><td>7–12 лет</td><td>3 года</td></tr>
+            <tr><td>Виолончель</td><td>7–12 лет</td><td>3 года</td></tr>
+            <tr><td>Арфа</td><td>8–12 лет</td><td>3 года</td></tr>
+            <tr><td>Контрабас</td><td>10–15 лет</td><td>3 года</td></tr>
+            <tr><td>Гитара (классическая, акустическая)</td><td>10–15 лет</td><td>3(4) года</td></tr>
+            <tr><td>Электрогитара / Бас-гитара</td><td>12–17 лет</td><td>3 года</td></tr>
+            <tr><td>Баян / Аккордеон</td><td>7–12 лет</td><td>3(4) года</td></tr>
+            <tr><td>Домра / Балалайка / Мандолина</td><td>7–12 лет</td><td>3 года</td></tr>
+            <tr><td>Гусли</td><td>8–12 лет</td><td>3 года</td></tr>
+            <tr><td>Флейта</td><td>7–12 лет</td><td>4 года</td></tr>
+            <tr><td>Кларнет / Гобой / Фагот</td><td>9–14 лет</td><td>3(4) года</td></tr>
+            <tr><td>Саксофон</td><td>10–15 лет</td><td>3(4) года</td></tr>
+            <tr><td>Труба / Тромбон / Валторна / Туба</td><td>10–15 лет</td><td>4 года</td></tr>
+            <tr><td>Ударные инструменты (барабаны, ксилофон)</td><td>8–14 лет</td><td>3(4) года</td></tr>
+            <tr><td>Синтезатор / Клавишные</td><td>8–14 лет</td><td>3(4) года</td></tr>
+            <tr><td>Электронная музыка / Sound design</td><td>12–17 лет</td><td>2 года</td></tr>
+            <tr><td>Академический вокал</td><td>7–14 лет</td><td>3 года</td></tr>
+            <tr><td>Эстрадный / Джазовый вокал</td><td>8–17 лет</td><td>3 года</td></tr>
+            <tr><td>Народный вокал (Фольклор)</td><td>7–14 лет</td><td>3 года</td></tr>
+            <tr><td>Хоровое пение</td><td>7–12 лет</td><td>3(4) года</td></tr>
+            <tr><td>Вокальный ансамбль</td><td>8–15 лет</td><td>2 года</td></tr>
+            <tr><td>Сольфеджио / Теория музыки (для поступающих в училище)</td><td>от 14 лет</td><td>1–2 года</td></tr>
+            <tr><td>Битбокс / Джазовая импровизация</td><td>12–17 лет</td><td>2 года</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">Обучение по дополнительным предпрофессиональным программам:</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Наименование программы</th>
+                <th>Возраст поступающих</th>
+                <th>Срок обучения</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Фортепиано</td><td>6–9 лет</td><td>8 лет</td></tr>
+            <tr><td>Орган</td><td>7–10 лет</td><td>8 лет</td></tr>
+            <tr><td>Струнные инструменты (скрипка, альт, виолончель, контрабас, арфа)</td><td>6–9 лет</td><td>8 лет / 5 лет</td></tr>
+            <tr><td>Народные инструменты (баян, аккордеон, домра, балалайка, гитара, гусли)</td><td>6–9 лет / 10–12 лет</td><td>8 лет / 5 лет</td></tr>
+            <tr><td>Духовые и ударные инструменты (флейта, кларнет, гобой, фагот, саксофон, труба, тромбон, валторна, туба, ударные)</td><td>6–9 лет / 10–12 лет</td><td>8 лет / 5 лет</td></tr>
+            <tr><td>Хоровое пение</td><td>6–9 лет</td><td>8 лет</td></tr>
+            <tr><td>Музыкальный фольклор</td><td>6–9 лет</td><td>8 лет</td></tr>
+            <tr><td>Инструменты эстрадного оркестра (электрогитара, бас-гитара, саксофон, труба)</td><td>6–9 лет / 10–12 лет</td><td>8 лет / 5 лет</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">Условия поступления</div>
+    <p class="note">Сроки подачи заявлений и даты прослушивания детей можно уточнить по телефону: 8 (845) 227-24-62.</p>
+    <p class="note">При подаче заявления необходимо приложить:</p>
+    <ul>
+        <li>Копию свидетельства о рождении ребенка;</li>
+        <li>Справку от врача о состоянии здоровья ребенка.</li>
+    </ul>
+    <p class="note">Многодетным семьям необходимо дополнительно представить справку о составе семьи.</p>
+</div>
+
+<script>
+    function openDeptModal(id) {
+        var modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = 'block';
+        }
+    }
+
+    function closeDeptModal(id) {
+        var modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    function backdropClose(evt, id) {
+        if (evt.target && evt.target.id === id) {
+            closeDeptModal(id);
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Контакты | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .page-title {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 2rem;
+        margin: 0 0 30px 0;
+    }
+    .contacts-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+        align-items: start;
+    }
+    .card {
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .line {
+        margin: 0 0 10px 0;
+        line-height: 1.6;
+    }
+    .label {
+        color: var(--accent-color);
+        font-weight: 600;
+    }
+    .map {
+        width: 100%;
+        height: 420px;
+        border: none;
+        border-radius: 12px;
+        background-color: #fff;
+    }
+    .map-embed {
+        width: 100%;
+        height: 420px;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #fff;
+    }
+    .sub-title {
+        color: var(--accent-color);
+        font-weight: 600;
+        margin: 18px 0 12px 0;
+        font-size: 1.2rem;
+    }
+    .contacts-list p {
+        margin: 0 0 8px 0;
+        line-height: 1.6;
+    }
+    @media (max-width: 980px) {
+        .contacts-wrap {
+            grid-template-columns: 1fr;
+        }
+        .map {
+            height: 360px;
+        }
+        .map-embed {
+            height: 360px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var isMobile = window.matchMedia && window.matchMedia('(max-width: 980px)').matches;
+        var script = document.querySelector('.map-embed script[src*="api-maps.yandex.ru/services/constructor/1.0/js/"]');
+        if (script) {
+            var src = script.getAttribute('src');
+            if (src) {
+                src = src.replace(/height=\d+/, isMobile ? 'height=360' : 'height=420');
+                script.setAttribute('src', src);
+            }
+        }
+    });
+</script>
+
+<h1 class="page-title">Контакты</h1>
+
+<div class="contacts-wrap">
+    <div class="card">
+        <p class="line"><span class="label">Адрес школы:</span><br>г. Саратов, ул. им. Т.Г. Шевченко, д. 26</p>
+        <p class="line"><span class="label">Телефон:</span><br>8 (845-2) 27-24-62</p>
+        <p class="line"><span class="label">Почта:</span><br>melodyheart@mail.ru</p>
+        <p class="line"><span class="label">Часы работы:</span><br>
+            ♫пн. с 08:00 до 21:00<br>
+            ♫вт. с 08:00 до 21:00<br>
+            ♫ср. с 08:00 до 21:00<br>
+            ♫чт. с 08:00 до 21:00<br>
+            ♫пт. с 08:00 до 21:00<br>
+            ♫сб. с 08:00 до 21:00<br>
+            ♫вс. выходной
+        </p>
+
+        <div class="sub-title">Контактные данные:</div>
+        <div class="contacts-list">
+            <p>8 (845) 227-24-62 — Директор</p>
+            <p>Борис Петрович Колбасин</p>
+            <p>Телефон: (484) — 227-03-78 — Замдиректора по УВР</p>
+            <p>Зайцева Ольга Николаевна</p>
+            <p>Телефон: (484) — 227-03-41 — Замдиректора по АХЧ</p>
+            <p>Попов Дмитрий Петрович</p>
+            <p>Телефон: (484) — 227-03-01 — Секретарь</p>
+            <p>Телефон: (484) — 227-03-04 — Вахта</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="map-embed">
+            <script
+                type="text/javascript"
+                charset="utf-8"
+                async
+                src="https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A06fbe8620868bccd652c1cae680567e4baf15b9a7f122646770474265a0960d8&width=100%25&height=420&lang=ru_RU&scroll=true"
+            ></script>
+        </div>
+    </div>
+</div>
+{% endblock %}

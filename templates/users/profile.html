@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет | Мелодия сердца{% endblock %}
+
+{% block content %}
+<style>
+    .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+    .title {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 2rem;
+        margin: 0 0 18px 0;
+    }
+    .card {
+        background-color: var(--header-color);
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .row {
+        margin: 0 0 10px 0;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+    .row strong {
+        color: var(--accent-color);
+    }
+    .actions {
+        margin-top: 18px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .btn {
+        text-decoration: none;
+        background-color: var(--accent-color);
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .btn:hover {
+        opacity: 0.95;
+    }
+</style>
+
+<div class="wrap">
+    <h1 class="title">Личный кабинет</h1>
+
+    <div class="card">
+        {% if user_obj.role == 'teacher' %}
+            <p class="row"><strong>Фамилия Имя:</strong> {{ display_name }}</p>
+            {% if teacher_profile %}
+                <p class="row"><strong>Специальность:</strong> {{ teacher_profile.specialty|default:"—" }}</p>
+                <p class="row"><strong>Телефон:</strong> {{ teacher_profile.phone|default:"—" }}</p>
+            {% endif %}
+            <div class="actions">
+                <a class="btn" href="{% url 'teacher_schedule' %}">Расписание преподавателя</a>
+                <a class="btn" href="{% url 'attestation' %}">Аттестация</a>
+            </div>
+        {% else %}
+            <p class="row"><strong>Фамилия Имя:</strong> {{ display_name }}</p>
+            {% if student_profile %}
+                <p class="row"><strong>Специальность:</strong> {{ student_profile.specialty|default:"—" }}</p>
+                <p class="row"><strong>Класс:</strong> {{ student_profile.class_name|default:"—" }}</p>
+                <p class="row"><strong>Телефон родителя:</strong> {{ student_profile.parent_phone|default:"—" }}</p>
+            {% endif %}
+            <div class="actions">
+                <a class="btn" href="{% url 'student_schedule' %}">Расписание</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
